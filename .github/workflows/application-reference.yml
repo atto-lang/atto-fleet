@@ -1,0 +1,23 @@
+name: Application planner reference
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  reference:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Check exact head
+        env:
+          EXPECTED: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: test "$(git rev-parse HEAD)" = "$EXPECTED"
+      - run: node test/cohort-plan.test.mjs
+      - run: node test/application-plan.test.mjs
+      - run: node test/application-explain.test.mjs
+      - run: node test/topology-plan.test.mjs
+      - run: node test/topology-continuity.test.mjs
+      - run: node test/topology-capacity.test.mjs
