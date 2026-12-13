@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {plan_rollout} from '../src/plan-rollout.mjs';
+const schema=(fields=[])=>({version:1,fields});
+const field=(name,required)=>({name,type:'i64',required});
+const v=(i,request,reader_policy='ignore')=>({artifact:i.toString(16).padStart(64,'0'),request,reply:schema(),reader_policy});
+const old=schema([field('x',true)]),next=schema([field('x',true),field('tag',true)]),bridge=schema([field('x',true),field('tag',false)]);
+const c=[v(1,old),v(2,next)],s=[v(3,old,'reject'),v(4,next),v(5,bridge)];
+const start={clients:[c[0].artifact],servers:[s[0].artifact]},goal={clients:[c[1].artifact],servers:[s[1].artifact]};
+const p=plan_rollout(c,s,start,goal);
+assert.equal(p.status,'FOUND');
+assert.equal(p.stages.length,7);
+assert.equal(p.deployment_authorized,false);
+assert.deepEqual(plan_rollout([...c].reverse(),[...s].reverse(),start,goal),p);
+assert.equal(plan_rollout(c,s.slice(0,2),start,goal).status,'NO_ROUTE');
+assert.equal(plan_rollout(c,s,start,goal,1).status,'BUDGET_EXHAUSTED');
+assert.throws(()=>plan_rollout(c,[...s,{...s[0],artifact:'f'.repeat(64),reader_policy:'bogus'}],start,goal));
+console.log('Registry-integrated rollout checks passed: 7');
