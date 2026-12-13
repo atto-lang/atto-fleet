@@ -1,4 +1,4 @@
-export function plan_topology(input,budget=4096){
+export function plan_topology(input,budget=4096,continuity=[]){
  const fail=m=>{throw Error(m)};
  const record=(v,ks)=>{if(!v||typeof v!=="object"||Array.isArray(v)||Object.keys(v).length!==ks.length||ks.some(k=>!Object.hasOwn(v,k)))fail("invalid record")};
  const dense=(xs,max)=>{if(!Array.isArray(xs)||xs.length>max||Object.keys(xs).length!==xs.length)fail("invalid array");for(let i=0;i<xs.length;i++)if(!Object.hasOwn(xs,i))fail("sparse array")};
@@ -52,7 +52,16 @@ export function plan_topology(input,budget=4096){
   if(both&s.bit)fixed_seams|=s.bit;
   else if(start&s.bit)remove_only|=s.bit;else add_only|=s.bit;
  }
+ dense(continuity,12);
+ const groups=[],group_keys=new Set();
+ for(const group of continuity){
+  dense(group,seams.length);if(!group.length)fail("empty continuity group");
+  let mask=0;
+  for(const id of group){const s=by_seam.get(id);if(!s||(mask&s.bit))fail("unknown or duplicate continuity seam");mask|=s.bit}
+  if(group_keys.has(mask))fail("duplicate continuity group");group_keys.add(mask);groups.push(mask);
+ }
  const safe=k=>{
+  if(groups.some(mask=>!(k&mask)))return false;
   if((k&fixed_seams)!==fixed_seams)return false;
   for(const c of cs)if((persistent&c.mask)&&!(k&c.mask))return false;
   for(const s of seams)if(k&s.bit){
