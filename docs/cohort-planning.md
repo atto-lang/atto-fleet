@@ -1,0 +1,5 @@
+# Bounded cohort path planner
+
+This reference takes a complete, caller-supplied Boolean compatibility matrix and sorted artifact identities (up to six candidates per side). It searches the nonempty cohort product with exactly one membership change per step, checks every live pair, and returns a shortest safe sequence in that finite model. Deterministic neighbor ordering; exhaustion is distinct from budget exhaustion and incompatible endpoints. The model assumes atomic membership changes, static compatibility, complete inventory, and no capacity or draining constraints. It cannot authorize apply. No route means only no route in this supplied finite model. The matrix must be produced by qualified directional protocol checks, not trusted from unverified inputs. Integrating with actual provider and observed inventory is separate.
+
+The test compares against independently computed Floyd-Warshall shortest distances for all 16 two-by-two compatibility matrices and all 81 endpoint combinations per matrix, including unsafe endpoints, plus a bridge case and negative inputs. Authoring JS execution is host/model evidence only.
