@@ -18,3 +18,5 @@ jobs:
       - run: node test/cohort-plan.test.mjs
       - run: node test/application-plan.test.mjs
       - run: node test/application-explain.test.mjs
+      - run: node test/topology-plan.test.mjs
+      - run: node test/topology-continuity.test.mjs
