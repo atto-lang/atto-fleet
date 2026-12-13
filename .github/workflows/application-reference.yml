@@ -17,3 +17,4 @@ jobs:
         run: test "$(git rev-parse HEAD)" = "$EXPECTED"
       - run: node test/cohort-plan.test.mjs
       - run: node test/application-plan.test.mjs
+      - run: node test/application-explain.test.mjs
