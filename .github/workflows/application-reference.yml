@@ -20,3 +20,4 @@ jobs:
       - run: node test/application-explain.test.mjs
       - run: node test/topology-plan.test.mjs
       - run: node test/topology-continuity.test.mjs
+      - run: node test/topology-capacity.test.mjs
